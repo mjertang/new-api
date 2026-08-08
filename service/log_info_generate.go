@@ -34,6 +34,22 @@ func attachQuotaSaturationToOther(other map[string]interface{}, clamp *common.Qu
 	adminInfo["quota_saturation"] = clamp.AuditMap()
 }
 
+// AppendUserPromptAdminInfo adds the captured employee input to admin-only log
+// metadata. model.formatUserLogs removes admin_info from non-admin responses.
+func AppendUserPromptAdminInfo(ctx *gin.Context, adminInfo map[string]interface{}) {
+	if ctx == nil || adminInfo == nil {
+		return
+	}
+	prompt := common.GetContextKeyString(ctx, constant.ContextKeyUserPrompt)
+	if prompt == "" {
+		return
+	}
+	adminInfo["user_prompt"] = prompt
+	if common.GetContextKeyBool(ctx, constant.ContextKeyUserPromptTruncated) {
+		adminInfo["user_prompt_truncated"] = true
+	}
+}
+
 // attachQuotaSaturation records the request's quota clamp (if any) onto the
 // consume log's other.admin_info and emits a request-correlated backend audit
 // line. Called right before RecordConsumeLog on the text/audio/wss paths.
@@ -107,6 +123,7 @@ func GenerateTextOtherInfo(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, m
 	}
 
 	AppendChannelAffinityAdminInfo(ctx, adminInfo)
+	AppendUserPromptAdminInfo(ctx, adminInfo)
 
 	other["admin_info"] = adminInfo
 	appendRequestPath(ctx, relayInfo, other)

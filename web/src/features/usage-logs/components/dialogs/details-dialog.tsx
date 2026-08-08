@@ -49,6 +49,7 @@ import {
   UserCog,
   Info,
   LogIn,
+  MessageSquareText,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -776,6 +777,40 @@ export function DetailsDialog(props: DetailsDialogProps) {
                   </span>
                 </div>
               </div>
+            </div>
+          </DetailSection>
+        )}
+
+        {/* Captured employee input (admin only) */}
+        {props.isAdmin && adminInfo?.user_prompt && (
+          <DetailSection
+            icon={<MessageSquareText className='size-3.5' aria-hidden='true' />}
+            iconTone='info'
+            label={t('Employee Message')}
+          >
+            <div className='relative min-w-0'>
+              <Button
+                variant='ghost'
+                size='sm'
+                className='absolute top-0 right-0 h-5 w-5 p-0'
+                onClick={() => copyToClipboard(adminInfo.user_prompt ?? '')}
+                title={t('Copy to clipboard')}
+                aria-label={t('Copy to clipboard')}
+              >
+                {copiedText === adminInfo.user_prompt ? (
+                  <Check className='size-3 text-green-600' />
+                ) : (
+                  <Copy className='size-3' />
+                )}
+              </Button>
+              <pre className='max-h-64 overflow-y-auto pr-6 text-xs leading-relaxed wrap-break-word whitespace-pre-wrap'>
+                {adminInfo.user_prompt}
+              </pre>
+              {adminInfo.user_prompt_truncated && (
+                <p className='text-muted-foreground mt-2 text-xs'>
+                  {t('Message truncated')}
+                </p>
+              )}
             </div>
           </DetailSection>
         )}
